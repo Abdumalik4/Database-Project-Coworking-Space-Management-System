@@ -1,0 +1,28 @@
+\echo '=== I1. Indexes for foreign keys and searches ==='
+CREATE INDEX idx_bookings_member  ON bookings (member_id);
+CREATE INDEX idx_bookings_space_time ON bookings (space_id, start_time);
+CREATE INDEX idx_subscriptions_member ON subscriptions (member_id);
+
+\echo '=== I2. Unique partial index: one active subscription per member ==='
+CREATE UNIQUE INDEX idx_one_active_subscription
+ON subscriptions (member_id) WHERE status = 'active';
+\echo '(an ERROR is expected below)'
+INSERT INTO subscriptions (member_id, plan_id, start_date, end_date)
+VALUES (1, 1, '2026-12-25', '2027-01-25');
+
+\echo '=== I3. Speed test on 200000 rows ==='
+DROP TABLE IF EXISTS access_log_demo;
+CREATE TABLE access_log_demo AS
+SELECT g AS log_id,
+       (g % 5000) + 1 AS member_id,
+       TIMESTAMP '2026-01-01' + g * INTERVAL '1 minute' AS entered_at
+FROM generate_series(1, 200000) AS g;
+ANALYZE access_log_demo;
+
+\echo '--- before index (expect Seq Scan) ---'
+EXPLAIN ANALYZE SELECT * FROM access_log_demo WHERE member_id = 42;
+CREATE INDEX idx_access_log_member ON access_log_demo (member_id);
+ANALYZE access_log_demo;
+\echo '--- after index (expect Index or Bitmap Scan) ---'
+EXPLAIN ANALYZE SELECT * FROM access_log_demo WHERE member_id = 42;
+\di
