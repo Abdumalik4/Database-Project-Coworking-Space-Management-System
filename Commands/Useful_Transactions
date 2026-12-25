@@ -32,3 +32,14 @@ VALUES (currval('bookings_booking_id_seq'), -10.00, 'card');
 SELECT COUNT(*) FROM bookings;
 ROLLBACK;
 SELECT COUNT(*) AS rows_saved FROM bookings WHERE start_time = '2027-01-20 10:00';
+
+\echo '=== T5. Safe booking: insert only if the room is free ==='
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+INSERT INTO bookings (member_id, space_id, start_time, end_time)
+SELECT 7, 3, '2027-01-07 15:00', '2027-01-07 17:00'
+WHERE NOT EXISTS (
+    SELECT 1 FROM bookings
+    WHERE space_id = 3 AND status <> 'cancelled'
+      AND start_time < '2027-01-07 17:00' AND end_time > '2027-01-07 15:00');
+COMMIT;
+\echo 'INSERT 0 0 above means the room was already taken'
