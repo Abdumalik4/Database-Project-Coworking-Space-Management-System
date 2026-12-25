@@ -1,0 +1,75 @@
+CREATE TABLE branches (
+    branch_id   SERIAL PRIMARY KEY,
+    branch_name VARCHAR(50)  NOT NULL UNIQUE,
+    city        VARCHAR(50)  NOT NULL,
+    address     VARCHAR(120) NOT NULL
+);
+
+CREATE TABLE members (
+    member_id SERIAL PRIMARY KEY,
+    full_name VARCHAR(80)  NOT NULL,
+    email     VARCHAR(100) NOT NULL UNIQUE,
+    phone     VARCHAR(20),
+    joined_on DATE NOT NULL DEFAULT CURRENT_DATE
+);
+
+CREATE TABLE membership_plans (
+    plan_id       SERIAL PRIMARY KEY,
+    plan_name     VARCHAR(30)  NOT NULL UNIQUE,
+    monthly_fee   NUMERIC(8,2) NOT NULL CHECK (monthly_fee > 0),
+    meeting_hours SMALLINT     NOT NULL DEFAULT 0 CHECK (meeting_hours >= 0)
+);
+
+CREATE TABLE subscriptions (
+    subscription_id SERIAL PRIMARY KEY,
+    member_id  INTEGER NOT NULL REFERENCES members(member_id) ON DELETE CASCADE,
+    plan_id    INTEGER NOT NULL REFERENCES membership_plans(plan_id),
+    start_date DATE NOT NULL,
+    end_date   DATE NOT NULL,
+    status     VARCHAR(10) NOT NULL DEFAULT 'active'
+               CHECK (status IN ('active', 'expired', 'cancelled')),
+    CHECK (end_date > start_date)
+);
+
+CREATE TABLE spaces (
+    space_id    SERIAL PRIMARY KEY,
+    branch_id   INTEGER      NOT NULL REFERENCES branches(branch_id),
+    space_name  VARCHAR(40)  NOT NULL,
+    space_type  VARCHAR(20)  NOT NULL
+                CHECK (space_type IN ('hot desk', 'private office', 'meeting room')),
+    capacity    SMALLINT     NOT NULL CHECK (capacity > 0),
+    hourly_rate NUMERIC(6,2) NOT NULL CHECK (hourly_rate > 0),
+    is_active   BOOLEAN      NOT NULL DEFAULT TRUE,
+    UNIQUE (branch_id, space_name)
+);
+
+CREATE TABLE amenities (
+    amenity_id   SERIAL PRIMARY KEY,
+    amenity_name VARCHAR(40) NOT NULL UNIQUE
+);
+
+CREATE TABLE space_amenities (
+    space_id   INTEGER NOT NULL REFERENCES spaces(space_id) ON DELETE CASCADE,
+    amenity_id INTEGER NOT NULL REFERENCES amenities(amenity_id) ON DELETE CASCADE,
+    PRIMARY KEY (space_id, amenity_id)
+);
+
+CREATE TABLE bookings (
+    booking_id SERIAL PRIMARY KEY,
+    member_id  INTEGER   NOT NULL REFERENCES members(member_id),
+    space_id   INTEGER   NOT NULL REFERENCES spaces(space_id),
+    start_time TIMESTAMP NOT NULL,
+    end_time   TIMESTAMP NOT NULL,
+    status     VARCHAR(10) NOT NULL DEFAULT 'confirmed'
+               CHECK (status IN ('confirmed', 'completed', 'cancelled')),
+    CHECK (end_time > start_time)
+);
+CREATE TABLE payments (
+    payment_id      SERIAL PRIMARY KEY,
+    subscription_id INTEGER REFERENCES subscriptions(subscription_id),
+    booking_id      INTEGER REFERENCES bookings(booking_id),
+    amount          NUMERIC(8,2) NOT NULL CHECK (amount > 0),
+    method          VARCHAR(10)  NOT NULL CHECK (method IN ('card', 'cash', 'transfer')),
+    paid_at         TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((subscription_id IS NULL) <> (booking_id IS NULL))
+);
