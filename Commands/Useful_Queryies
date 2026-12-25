@@ -1,0 +1,122 @@
+\echo '=== Q1. All members ==='
+SELECT * FROM members ORDER BY member_id;
+
+\echo '=== Q2. WHERE and ORDER BY ==='
+SELECT space_name, space_type, hourly_rate FROM spaces
+WHERE hourly_rate > 20 ORDER BY hourly_rate DESC;
+
+\echo '=== Q3. LIKE ==='
+SELECT full_name, email FROM members WHERE full_name LIKE 'A%' OR company LIKE '%Data%';
+
+\echo '=== Q4. BETWEEN and IN ==='
+SELECT booking_id, start_time, status FROM bookings
+WHERE start_time BETWEEN '2026-12-01' AND '2026-12-31 23:59'
+  AND status IN ('completed', 'cancelled')
+ORDER BY start_time;
+
+\echo '=== Q5. IS NULL ==='
+SELECT full_name FROM members WHERE phone IS NULL;
+
+\echo '=== Q6. DISTINCT, LIMIT ==='
+SELECT DISTINCT space_type FROM spaces ORDER BY space_type;
+SELECT full_name, joined_on FROM members ORDER BY joined_on DESC LIMIT 3;
+
+\echo '=== Q7. Aggregate functions ==='
+SELECT COUNT(*) AS payments, SUM(amount) AS total, ROUND(AVG(amount), 2) AS average,
+       MIN(amount) AS smallest, MAX(amount) AS largest
+FROM payments;
+
+\echo '=== Q8. GROUP BY payments ==='
+SELECT method, COUNT(*) AS payments, SUM(amount) AS total
+FROM payments GROUP BY method ORDER BY total DESC;
+
+\echo '=== Q9. GROUP BY with HAVING ==='
+SELECT member_id, COUNT(*) AS bookings FROM bookings
+GROUP BY member_id HAVING COUNT(*) > 1 ORDER BY member_id;
+
+\echo '=== Q10. INNER JOIN of three tables ==='
+SELECT b.booking_id, m.full_name, s.space_name, b.start_time, b.end_time, b.status
+FROM bookings b
+JOIN members m ON m.member_id = b.member_id
+JOIN spaces  s ON s.space_id  = b.space_id
+ORDER BY b.start_time;
+
+\echo '=== Q11. LEFT JOIN: members without bookings ==='
+SELECT m.full_name FROM members m
+LEFT JOIN bookings b ON b.member_id = m.member_id
+WHERE b.booking_id IS NULL;
+
+\echo '=== Q12. RIGHT JOIN: every plan with active subscribers ==='
+SELECT p.plan_name, COUNT(s.subscription_id) AS active_members
+FROM subscriptions s
+RIGHT JOIN membership_plans p ON p.plan_id = s.plan_id AND s.status = 'active'
+GROUP BY p.plan_name ORDER BY active_members DESC;
+
+\echo '=== Q13. FULL JOIN ==='
+SELECT s.space_name, b.booking_id FROM spaces s
+FULL JOIN bookings b ON b.space_id = s.space_id
+ORDER BY s.space_name, b.booking_id;
+
+\echo '=== Q14. Many-to-many join ==='
+SELECT s.space_name, STRING_AGG(a.amenity_name, ', ' ORDER BY a.amenity_name) AS amenities
+FROM spaces s
+JOIN space_amenities sa ON sa.space_id = s.space_id
+JOIN amenities a ON a.amenity_id = sa.amenity_id
+GROUP BY s.space_name ORDER BY s.space_name;
+
+\echo '=== Q15. Subquery: spaces above the average rate ==='
+SELECT space_name, hourly_rate FROM spaces
+WHERE hourly_rate > (SELECT AVG(hourly_rate) FROM spaces);
+
+\echo '=== Q16. NOT EXISTS: rooms and offices free in a time slot ==='
+SELECT s.space_name, s.space_type FROM spaces s
+WHERE s.space_type <> 'hot desk'
+  AND NOT EXISTS (
+      SELECT 1 FROM bookings b
+      WHERE b.space_id = s.space_id AND b.status <> 'cancelled'
+        AND b.start_time < '2027-01-07 17:00' AND b.end_time > '2027-01-07 15:00');
+        
+\echo '=== Q17. CASE ==='
+SELECT space_name, hourly_rate,
+       CASE WHEN hourly_rate >= 30 THEN 'premium'
+            WHEN hourly_rate >= 10 THEN 'standard'
+            ELSE 'budget' END AS price_group
+FROM spaces ORDER BY hourly_rate DESC;
+
+\echo '=== Q18. View: every payment with its member ==='
+CREATE OR REPLACE VIEW payment_details AS
+SELECT p.payment_id, p.amount, p.method, p.paid_at,
+       COALESCE(s.member_id, b.member_id) AS member_id,
+       CASE WHEN p.subscription_id IS NULL THEN 'booking' ELSE 'subscription' END AS paid_for
+FROM payments p
+LEFT JOIN subscriptions s ON s.subscription_id = p.subscription_id
+LEFT JOIN bookings b      ON b.booking_id      = p.booking_id;
+\dv
+SELECT * FROM payment_details ORDER BY payment_id;
+
+\echo '=== Q19. CTE: top 3 spending members ==='
+WITH spending AS (
+    SELECT member_id, SUM(amount) AS total FROM payment_details GROUP BY member_id
+)
+SELECT m.full_name, sp.total
+FROM spending sp JOIN members m ON m.member_id = sp.member_id
+ORDER BY sp.total DESC LIMIT 3;
+
+\echo '=== Q20. Window function: rank spaces by hours booked in each branch ==='
+SELECT br.branch_name, s.space_name,
+       SUM(EXTRACT(EPOCH FROM (b.end_time - b.start_time)) / 3600)::NUMERIC(6,1) AS hours,
+       RANK() OVER (PARTITION BY br.branch_name
+                    ORDER BY SUM(b.end_time - b.start_time) DESC) AS position
+FROM bookings b
+JOIN spaces s    ON s.space_id = b.space_id
+JOIN branches br ON br.branch_id = s.branch_id
+WHERE b.status <> 'cancelled'
+GROUP BY br.branch_name, s.space_name
+ORDER BY br.branch_name, position;
+
+\echo '=== Q21. Monthly revenue ==='
+SELECT TO_CHAR(paid_at, 'YYYY-MM') AS month, paid_for, SUM(amount) AS revenue
+FROM payment_details GROUP BY month, paid_for ORDER BY month, paid_for;
+
+\echo '=== Data export to CSV ==='
+\copy (SELECT * FROM payment_details ORDER BY payment_id) TO 'payments_export.csv' WITH (FORMAT csv, HEADER true)
