@@ -1,3 +1,5 @@
+\pset pager off
+
 \echo '=== T1. COMMIT: booking and payment saved together (atomicity) ==='
 BEGIN;
 INSERT INTO bookings (member_id, space_id, start_time, end_time)
