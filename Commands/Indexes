@@ -1,3 +1,5 @@
+\pset pager off
+
 \echo '=== I1. Indexes for foreign keys and searches ==='
 CREATE INDEX idx_bookings_member  ON bookings (member_id);
 CREATE INDEX idx_bookings_space_time ON bookings (space_id, start_time);
