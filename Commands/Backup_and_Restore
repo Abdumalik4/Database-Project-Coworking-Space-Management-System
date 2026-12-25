@@ -1,0 +1,27 @@
+  cd C:\coworking
+  set PATH=%PATH%;C:\Program Files\PostgreSQL\17\bin
+  mkdir backups
+
+1) Full backup, compressed custom format:
+  pg_dump -U postgres -F c -f backups\coworking.backup coworking
+
+2) Full backup, readable SQL script:
+  pg_dump -U postgres -f backups\coworking.sql coworking
+
+3) One table only:
+  pg_dump -U postgres -t bookings -f backups\bookings.sql coworking
+
+4) Users and roles (not included in pg_dump):
+  pg_dumpall -U postgres --globals-only -f backups\globals.sql
+
+5) Restore test: 
+
+load the backup into a new database
+
+  createdb -U postgres coworking_restore
+  pg_restore -U postgres -d coworking_restore backups\coworking.backup
+  psql -U postgres -d coworking_restore -c "SELECT COUNT(*) FROM bookings;"
+
+  For the .sql version use an empty database instead:
+  createdb -U postgres coworking_restore_sql
+  psql -U postgres -d coworking_restore_sql -f backups\coworking.sql
