@@ -4,7 +4,7 @@ A PostgreSQL database that tracks members, membership plans, spaces in two branc
 
 ## ER diagram
 
-![ER diagram](ERD.png)
+![ER diagram](Screenshots/er_diagram.png)
 
 | Table | Holds |
 | --- | --- |
