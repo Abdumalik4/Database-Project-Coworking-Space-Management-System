@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}New booking{% endblock %}
+{% block content %}
+<h1>New booking</h1>
+<form method="get" class="card row">
+    <label>Date <input type="date" name="date" min="{{ today }}" value="{{ form.date }}" required></label>
+    <label>From <input type="time" name="start" value="{{ form.start }}" required></label>
+    <label>To <input type="time" name="end" value="{{ form.end }}" required></label>
+    <button>Check availability</button>
+</form>
+
+{% if spaces is not none %}
+<h2>{{ spaces|length }} free space(s)</h2>
+{% if spaces %}
+<form method="post">
+    <input type="hidden" name="date" value="{{ form.date }}">
+    <input type="hidden" name="start" value="{{ form.start }}">
+    <input type="hidden" name="end" value="{{ form.end }}">
+    <div class="grid">
+        {% for s in spaces %}
+        <label class="card pick">
+            <input type="radio" name="space_id" value="{{ s.space_id }}" required>
+            <h3>{{ s.space_name }}</h3>
+            <p class="muted">{{ s.branch_name }} · {{ s.space_type }} · {{ s.capacity }} seat(s)</p>
+            <p><small>{{ s.amenities or '' }}</small></p>
+            <p class="price">€{{ s.price }}</p>
+        </label>
+        {% endfor %}
+    </div>
+    <div class="card row">
+        <label>Member
+            <select name="member_id" required>
+                <option value="">Choose…</option>
+                {% for m in members %}<option value="{{ m.member_id }}">{{ m.full_name }}</option>{% endfor %}
+            </select>
+        </label>
+        <button>Book it</button>
+    </div>
+</form>
+{% endif %}
+{% endif %}
+{% endblock %}

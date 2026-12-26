@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · Coworking</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <strong>Coworking<span>Space</span></strong>
+        {% for endpoint, label in [('dashboard','Dashboard'), ('book','New booking'),
+                                   ('bookings','Bookings'), ('payments','Payments'), ('activity','Activity')] %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'on' if request.endpoint == endpoint }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <main>
+        {% for kind, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ kind }}">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

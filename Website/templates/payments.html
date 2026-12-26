@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<h1>Payments</h1>
+<h2>Waiting for payment</h2>
+<div class="card scroll">
+<table>
+    <tr><th>Booking</th><th>Member</th><th>Space</th><th>Date</th><th>Due</th><th>Method</th></tr>
+    {% for b in unpaid %}
+    <tr>
+        <td>#{{ b.booking_id }}</td><td>{{ b.full_name }}</td><td>{{ b.space_name }}</td>
+        <td>{{ b.start_time.strftime('%d %b %Y') }}</td><td>€{{ b.due }}</td>
+        <td>
+            <form method="post" action="{{ url_for('pay', booking_id=b.booking_id) }}" class="inline">
+                <select name="method"><option>card</option><option>cash</option><option>transfer</option></select>
+                <button>Record</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">Everything is paid.</td></tr>
+    {% endfor %}
+</table>
+</div>
+<h2>History</h2>
+<div class="card scroll">
+<table>
+    <tr><th>#</th><th>Member</th><th>For</th><th>Amount</th><th>Method</th><th>Paid at</th></tr>
+    {% for p in history %}
+    <tr>
+        <td>{{ p.payment_id }}</td><td>{{ p.full_name }}</td><td>{{ p.paid_for }}</td>
+        <td>€{{ p.amount }}</td><td>{{ p.method }}</td><td>{{ p.paid_at.strftime('%d %b %Y, %H:%M') }}</td>
+    </tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}

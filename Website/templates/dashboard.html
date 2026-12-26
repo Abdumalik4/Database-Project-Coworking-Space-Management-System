@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid">
+    <div class="card stat"><b>{{ stats.members }}</b>Members</div>
+    <div class="card stat"><b>{{ stats.active }}</b>Active subscriptions</div>
+    <div class="card stat"><b>{{ stats.upcoming }}</b>Upcoming bookings</div>
+    <div class="card stat"><b>€{{ stats.revenue }}</b>Total revenue</div>
+</div>
+<h2>Coming up</h2>
+<div class="grid">
+    {% for b in upcoming %}
+    <div class="card">
+        <h3>{{ b.space_name }}</h3>
+        <p class="muted">{{ b.branch_name }}</p>
+        <p>{{ b.full_name }}</p>
+        <p>{{ b.start_time.strftime('%d %b, %H:%M') }} – {{ b.end_time.strftime('%H:%M') }}</p>
+    </div>
+    {% else %}
+    <p>No upcoming bookings.</p>
+    {% endfor %}
+</div>
+{% endblock %}

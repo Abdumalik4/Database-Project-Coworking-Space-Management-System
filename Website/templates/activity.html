@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<h1>Activity log</h1>
+<div class="card scroll">
+<table>
+    <tr><th>When</th><th>Action</th><th>Booking</th><th>Member</th><th>Space</th></tr>
+    {% for r in rows %}
+    <tr>
+        <td>{{ r.logged_at.strftime('%d %b %Y, %H:%M:%S') }}</td>
+        <td><span class="badge {{ r.action }}">{{ r.action }}</span></td>
+        <td>#{{ r.booking_id }}</td><td>{{ r.full_name }}</td><td>{{ r.space_name }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Nothing yet. Book, cancel or pay something.</td></tr>
+    {% endfor %}
+</table>
+</div>
+{% endblock %}
