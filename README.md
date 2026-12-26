@@ -45,3 +45,26 @@ pg_dump -U postgres -F c -f coworking.backup coworking
 createdb -U postgres coworking_restore
 pg_restore -U postgres -d coworking_restore coworking.backup
 ```
+
+## Website
+
+A Flask app to check availability, book, cancel, record payments and view an activity log.
+
+First run the database scripts above (`Useful_Queryies` creates a view the site needs). Then, in SQL Shell:
+
+```
+\c coworking
+\i Activity_Log
+```
+
+Then in Command Prompt, from the repository folder:
+
+```
+cd Website
+py -m venv venv
+venv\Scripts\activate
+pip install flask "psycopg[binary]"
+python app.py
+```
+
+Enter your PostgreSQL password and open http://127.0.0.1:5000
