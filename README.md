@@ -34,6 +34,7 @@ A PostgreSQL database that tracks members, membership plans, spaces in two branc
 | `Useful_Transactions.sql` | Transactions and ACID |
 | `Indexes.sql` | Indexes and speed test |
 | `Backup_and_Restore.txt` | Backup and restore commands |
+| `members.csv` | Sample data for import |
 
 ## Backup and restore
 
