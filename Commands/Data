@@ -68,3 +68,8 @@ INSERT INTO payments (subscription_id, booking_id, amount, method, paid_at) VALU
 (NULL, 5,  40.00, 'card',     '2026-12-08 10:05'),
 (NULL, 6,  30.00, 'cash',     '2026-12-11 14:05'),
 (NULL, 7,  32.00, 'card',     '2026-12-15 18:05');
+
+UPDATE members SET phone = '+49-30-5550199' WHERE email = 'david.kim@example.com';
+UPDATE spaces SET hourly_rate = hourly_rate * 1.10 WHERE space_type = 'meeting room';
+INSERT INTO amenities (amenity_name) VALUES ('Fax machine');
+DELETE FROM amenities WHERE amenity_name = 'Fax machine';
