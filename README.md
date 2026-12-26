@@ -28,6 +28,7 @@ A PostgreSQL database that tracks members, membership plans, spaces in two branc
 
 | File | Contents |
 | --- | --- |
+| `Activity_Log.sql` | Activity, logs |
 | `Create_Tables.sql` | Database, tables, constraints |
 | `Data.sql` | Inserts, CSV import, updates, deletes |
 | `Useful_Queries.sql` | Basic and advanced queries, CSV export |
