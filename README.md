@@ -69,3 +69,9 @@ python app.py
 ```
 
 Enter your PostgreSQL password and open http://127.0.0.1:5000
+
+For installed PY and Flask run:
+
+cd C:\coworking_site
+venv\Scripts\activate
+python app.py
