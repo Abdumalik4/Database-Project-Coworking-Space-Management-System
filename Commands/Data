@@ -9,6 +9,8 @@ INSERT INTO members (full_name, email, phone, joined_on, company) VALUES
 ('David Kim',    'david.kim@example.com',    NULL,             '2026-08-11', 'Freelance'),
 ('Elena Petrova','elena.petrova@example.com','+49-40-5550105', '2026-09-01', 'DataLoop');
 
+\copy members (full_name, email, phone, joined_on, company) FROM 'members.csv' WITH (FORMAT csv, HEADER true)
+
 INSERT INTO membership_plans (plan_name, monthly_fee, meeting_hours) VALUES
 ('Flex',      99.00, 2),
 ('Dedicated', 199.00, 5),
